@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: studyos-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.1
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL        # paste your Neon connection string
+        sync: false
+      - key: ALLOWED_ORIGINS     # your Vercel address, e.g. https://studyos.vercel.app
+        sync: false
+      - key: FRONTEND_URL        # same Vercel address
+        sync: false
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
