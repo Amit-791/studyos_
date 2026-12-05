@@ -34,3 +34,27 @@ def test_an_old_database_without_migrations_gets_a_clear_message(tmp_path):
     engine.dispose()
     with pytest.raises(RuntimeError, match="older version"):
         run_migrations(url)
+
+
+def test_existing_accounts_get_a_username_from_their_email(tmp_path):
+    """Upgrading from the e-mail version: every account keeps its data and gets a unique username."""
+    from alembic import command
+    from sqlalchemy import text
+
+    import db_migrate
+
+    url = f"sqlite:///{tmp_path}/legacy.db"
+    cfg = db_migrate.alembic_config(url)
+    command.upgrade(cfg, "31d2b1b958ad")
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        for email in ["b25ee1006@iitj.ac.in", "Amit+Test@example.com", "a@x.com", "amit@one.com", "amit@two.com"]:
+            conn.execute(
+                text("INSERT INTO users (email, password_hash, created_at, institute, email_verified, daily_hours) VALUES (:e, 'x', '2026-12-01', 'IIT Jodhpur', 0, 4)"),
+                {"e": email},
+            )
+    command.upgrade(cfg, "head")
+    with engine.connect() as conn:
+        names = [r[0] for r in conn.execute(text("SELECT username FROM users ORDER BY id"))]
+    engine.dispose()
+    assert names == ["b25ee1006", "amit_test", "a_user", "amit", "amit2"]

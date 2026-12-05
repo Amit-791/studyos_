@@ -58,3 +58,24 @@ def new_link_token() -> tuple[str, str]:
 
 def hash_link_token(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+# ---------- recovery code (resets a forgotten password, since there is no email) ----------
+
+_RECOVERY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O/1/I to avoid mistakes
+
+
+def new_recovery_code() -> tuple[str, str]:
+    """(code to show the user once, hash to store). 16 characters, about 80 bits."""
+    raw = "".join(secrets.choice(_RECOVERY_ALPHABET) for _ in range(16))
+    code = "-".join(raw[i : i + 4] for i in range(0, 16, 4))
+    return code, hash_recovery_code(code)
+
+
+def hash_recovery_code(code: str) -> str:
+    cleaned = "".join(ch for ch in code.upper() if ch.isalnum())
+    return hashlib.sha256(cleaned.encode("utf-8")).hexdigest()
+
+
+# Used when the username is unknown, so the check takes the same time either way.
+DUMMY_RECOVERY_HASH = hash_recovery_code("NOT-A-REAL-CODE-0")

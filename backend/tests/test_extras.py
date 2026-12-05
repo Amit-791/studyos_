@@ -1,16 +1,8 @@
 from datetime import date, timedelta
 
 import ics
-import mailer
-from database import SessionLocal
 from helpers import add_course, add_task, auth_headers, in_days
-from models import User
 
-
-def verify(email):
-    with SessionLocal() as db:
-        db.query(User).filter(User.email == email).one().email_verified = True
-        db.commit()
 
 
 # ---------- calendar ----------
@@ -119,18 +111,9 @@ def share(client, h, task):
     return client.post("/shared", json={"task_id": task["id"]}, headers=h)
 
 
-def test_sharing_needs_a_verified_email(client):
-    h = auth_headers(client, "a@example.com")
-    task = add_task(client, h, add_course(client, h).json()["id"]).json()
-    assert share(client, h, task).status_code == 403
-    verify("a@example.com")
-    assert share(client, h, task).status_code == 201
-
-
 def test_classmate_adds_shared_task_to_own_course(client):
     a = auth_headers(client, "a@example.com")
     b = auth_headers(client, "b@example.com")
-    verify("a@example.com")
     ta = add_task(client, a, add_course(client, a, name="EE301").json()["id"], title="Assignment 2", weightage=8, days=4).json()
     code = share(client, a, ta).json()["code"]
     assert len(code) == 8
@@ -151,7 +134,6 @@ def test_classmate_adds_shared_task_to_own_course(client):
 def test_cannot_add_shared_task_to_someone_elses_course(client):
     a = auth_headers(client, "a@example.com")
     b = auth_headers(client, "b@example.com")
-    verify("a@example.com")
     course_a = add_course(client, a).json()
     code = share(client, a, add_task(client, a, course_a["id"]).json()).json()["code"]
     assert client.post(f"/shared/{code}/add", json={"course_id": course_a["id"]}, headers=b).status_code == 404
@@ -166,7 +148,6 @@ def test_unknown_code_and_login_needed(client):
 def test_stop_sharing(client):
     a = auth_headers(client, "a@example.com")
     b = auth_headers(client, "b@example.com")
-    verify("a@example.com")
     code = share(client, a, add_task(client, a, add_course(client, a).json()["id"]).json()).json()["code"]
     assert len(client.get("/shared/mine", headers=a).json()) == 1
     assert client.delete(f"/shared/{code}", headers=b).status_code == 404  # not yours

@@ -49,8 +49,6 @@ def _find(db: Session, code: str) -> SharedTask:
 
 @router.post("", status_code=status.HTTP_201_CREATED)
 def share_task(body: ShareCreate, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
-    if not user.email_verified:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Please verify your email before sharing tasks.")
     ratelimit.hit(f"share:{user.id}", limit=20, window=3600)
     if db.scalar(select(func.count(SharedTask.id)).where(SharedTask.owner_id == user.id)) >= MAX_SHARES_PER_USER:
         raise HTTPException(status.HTTP_409_CONFLICT, "You have reached the limit of shared tasks. Stop sharing some first.")

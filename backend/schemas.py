@@ -1,8 +1,9 @@
 """Shapes of the data that comes in and goes out of the API."""
+import re
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from grading import GRADE_SCALE, MAX_POINTS
 
@@ -19,14 +20,24 @@ def check_password_rules(value: str) -> str:
     return value
 
 
+USERNAME_RE = re.compile(r"^[a-z0-9][a-z0-9_.]{2,19}$")
+
+
+def check_username(value: str) -> str:
+    value = value.strip().lower()
+    if not USERNAME_RE.match(value):
+        raise ValueError("Username must be 3 to 20 characters: letters, numbers, dot or underscore.")
+    return value
+
+
 class SignupRequest(BaseModel):
-    email: EmailStr
+    username: str
     password: str
 
-    @field_validator("email")
+    @field_validator("username")
     @classmethod
-    def lowercase_email(cls, value: str) -> str:
-        return value.strip().lower()
+    def clean_username(cls, value: str) -> str:
+        return check_username(value)
 
     @field_validator("password")
     @classmethod
@@ -35,7 +46,7 @@ class SignupRequest(BaseModel):
 
 
 class PasswordRule(BaseModel):
-    """Same password rules as signup, for resetting a password."""
+    """Same password rules as signup, for choosing a new password."""
 
     password: str
 
@@ -45,31 +56,28 @@ class PasswordRule(BaseModel):
         return check_password_rules(value)
 
 
-class ForgotRequest(BaseModel):
-    email: EmailStr
-
-    @field_validator("email")
-    @classmethod
-    def lowercase_email(cls, value: str) -> str:
-        return value.strip().lower()
-
-
-class ResetRequest(PasswordRule):
-    token: str = Field(min_length=10, max_length=200)
-
-
-class TokenOnly(BaseModel):
-    token: str = Field(min_length=10, max_length=200)
-
-
 class LoginRequest(BaseModel):
-    email: EmailStr
-    password: str
+    username: str = Field(max_length=60)
+    password: str = Field(max_length=200)
 
-    @field_validator("email")
+    @field_validator("username")
     @classmethod
-    def lowercase_email(cls, value: str) -> str:
+    def lowercase_username(cls, value: str) -> str:
         return value.strip().lower()
+
+
+class RecoverRequest(PasswordRule):
+    username: str = Field(max_length=60)
+    recovery_code: str = Field(min_length=8, max_length=60)
+
+    @field_validator("username")
+    @classmethod
+    def lowercase_username(cls, value: str) -> str:
+        return value.strip().lower()
+
+
+class NewCodeRequest(BaseModel):
+    password: str = Field(max_length=200)
 
 
 class TokenResponse(BaseModel):
@@ -81,9 +89,13 @@ class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    email: EmailStr
+    username: str
     created_at: datetime
-    email_verified: bool = False
+    has_recovery: bool = False
+
+
+class SignupOut(UserOut):
+    recovery_code: str
 
 
 # ---------- small helpers ----------

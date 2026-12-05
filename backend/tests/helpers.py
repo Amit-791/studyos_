@@ -1,4 +1,5 @@
 """Small helpers shared by the test files."""
+import re
 from datetime import date, timedelta
 
 
@@ -6,9 +7,16 @@ def in_days(n: int) -> str:
     return (date.today() + timedelta(days=n)).isoformat()
 
 
+def username_for(name):
+    """'amit@example.com' -> 'amit' (older tests still pass e-mail looking names)."""
+    base = re.sub(r"[^a-z0-9_.]", "_", name.split("@")[0].lower())
+    return base if len(base) >= 3 else base + "_u"
+
+
 def auth_headers(client, email="amit@example.com"):
-    client.post("/auth/signup", json={"email": email, "password": "Strong#Pass1"})
-    token = client.post("/auth/login", json={"email": email, "password": "Strong#Pass1"}).json()["access_token"]
+    username = username_for(email)
+    client.post("/auth/signup", json={"username": username, "password": "Strong#Pass1"})
+    token = client.post("/auth/login", json={"username": username, "password": "Strong#Pass1"}).json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
 
 

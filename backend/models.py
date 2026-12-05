@@ -15,7 +15,9 @@ class User(Base):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    email: Mapped[str] = mapped_column(String(254), unique=True, index=True)
+    # Accounts are identified by a username. The old email column is kept (empty for new accounts).
+    username: Mapped[str] = mapped_column(String(20), unique=True, index=True)
+    email: Mapped[str | None] = mapped_column(String(254), unique=True, index=True, nullable=True)
     # We store only the bcrypt hash, never the password itself.
     password_hash: Mapped[str] = mapped_column(String(100))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
@@ -25,12 +27,18 @@ class User(Base):
     # CGPA and credits from earlier semesters (empty until the user enters them).
     prev_cgpa: Mapped[float | None] = mapped_column(Float, nullable=True)
     prev_credits: Mapped[float | None] = mapped_column(Float, nullable=True)
-    # Email checked by clicking the link we send. Some features (sharing) need it.
+    # SHA-256 of the recovery code that can reset the password (we never store the code itself).
+    recovery_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # No longer used (kept so older databases stay valid).
     email_verified: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     # When the password last changed. Login tokens issued before this stop working.
     password_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     # Hours per day the student can study, used by the study plan.
     daily_hours: Mapped[float] = mapped_column(Float, default=4.0, server_default="4")
+
+    @property
+    def has_recovery(self) -> bool:
+        return bool(self.recovery_hash)
 
 
 class Semester(Base):
