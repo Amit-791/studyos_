@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth'
 import Layout from './components/Layout'
+import Account from './pages/Account'
 import Cgpa from './pages/Cgpa'
 import Courses from './pages/Courses'
 import Dashboard from './pages/Dashboard'
@@ -8,9 +9,7 @@ import Graph from './pages/Graph'
 import ForgotPassword from './pages/ForgotPassword'
 import Login from './pages/Login'
 import Plan from './pages/Plan'
-import ResetPassword from './pages/ResetPassword'
 import StudyLog from './pages/StudyLog'
-import VerifyEmail from './pages/VerifyEmail'
 
 function RequireAuth({ children }) {
   const { user, loading } = useAuth()
@@ -38,8 +37,6 @@ export default function App() {
         }
       />
       <Route path="/forgot" element={<ForgotPassword />} />
-      <Route path="/reset" element={<ResetPassword />} />
-      <Route path="/verify" element={<VerifyEmail />} />
       <Route
         element={
           <RequireAuth>
@@ -53,6 +50,7 @@ export default function App() {
         <Route path="log" element={<StudyLog />} />
         <Route path="courses" element={<Courses />} />
         <Route path="cgpa" element={<Cgpa />} />
+        <Route path="account" element={<Account />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

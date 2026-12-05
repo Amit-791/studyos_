@@ -30,9 +30,8 @@ Put the project on GitHub first (a private repo is fine). Do **not** upload `.en
 ## 4. Connect them
 In Render → your service → Environment, set both `ALLOWED_ORIGINS` and `FRONTEND_URL` to your Vercel address (no trailing slash). Save; Render redeploys. Open the site and sign up.
 
-## 5. Real emails (verify email, forgot password)
-Without this, emails are only printed in the Render logs. For real mail, create a free account at Brevo or Resend, get SMTP details, and add in Render:
-`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`.
+## 5. Accounts (no email needed)
+StudyOS uses a **username and password**. There is no email to verify. When someone signs up they get a one-time **recovery code**; it is the only way to reset a forgotten password. Tell your classmates to save it (a screenshot is fine). If a classmate loses both the password and the code, you can reset their account yourself in the database.
 
 ## 6. Install as an app (PWA)
 Open the Vercel site on your phone in Chrome → menu → **Install app** / **Add to Home screen**. On a laptop, use the install icon in the address bar.
@@ -40,8 +39,8 @@ Open the Vercel site on your phone in Chrome → menu → **Install app** / **Ad
 ## Free-tier limits to know
 - Render free server **sleeps after 15 minutes idle**; the first visit afterwards takes about a minute. 750 free hours per month.
 - Neon free: 1 GB, database pauses after 5 minutes idle and wakes on the next request.
-- Rate limits and the email outbox are kept in memory, so keep a single backend instance.
+- Rate limits are kept in memory, so keep a single backend instance.
 
 ## Before inviting classmates
 - Never reuse the `SECRET_KEY` from your laptop; Render generates a new one.
-- Try signup, forgot password, and the plan page yourself on the live site first.
+- Try signup (save the recovery code), the forgot-password page, and the plan page yourself on the live site first.

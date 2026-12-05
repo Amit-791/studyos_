@@ -298,3 +298,27 @@ input, select, textarea { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3); }
 }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
 @media (prefers-reduced-motion: reduce) { .tabs { animation: none; } .card, .bars i { transition: none; } .auth-card { transform: none; } }
+
+/* ---------- username + recovery code ---------- */
+.code-box {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: clamp(1.15rem, 5vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  padding: 16px 10px;
+  margin: 14px 0 12px;
+  border-radius: 12px;
+  border: 2px dashed var(--accent);
+  background: var(--surface-2);
+  color: var(--text);
+  user-select: all;
+  word-break: break-all;
+}
+.recovery .check { margin: 14px 0; }
+.mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.06em; }
+.topbar a.email { text-decoration: none; }
+.topbar a.email:hover { text-decoration: underline; }
+.verify-banner a { color: inherit; text-decoration: underline; font-weight: 700; }
+.tab-account { display: none; }
+@media (max-width: 640px) { .tab-account { display: block; } }

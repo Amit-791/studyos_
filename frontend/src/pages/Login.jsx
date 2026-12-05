@@ -1,16 +1,19 @@
 import { Books } from '../components/Illustrations'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { api } from '../api'
 import { useAuth } from '../auth'
+import RecoveryCode from '../components/RecoveryCode'
 
 export default function Login() {
-  const { login, signup } = useAuth()
+  const { login } = useAuth()
   const [mode, setMode] = useState('login') // 'login' or 'signup'
-  const [email, setEmail] = useState('')
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [newAccount, setNewAccount] = useState(null) // { code } shown once after signup
 
   const isSignup = mode === 'signup'
 
@@ -19,10 +22,28 @@ export default function Login() {
     setError('')
     setBusy(true)
     try {
-      if (isSignup) await signup(email, password)
-      else await login(email, password)
-      // On success the router sends us to the dashboard.
+      if (isSignup) {
+        const res = await api.signup(username, password)
+        setNewAccount({ code: res.recovery_code })
+        setBusy(false)
+      } else {
+        await login(username, password)
+        // On success the router sends us to the dashboard.
+      }
     } catch (err) {
+      setError(err.message)
+      setBusy(false)
+    }
+  }
+
+  // The account is created, but we only log in after the recovery code has been saved.
+  async function finishSignup() {
+    setBusy(true)
+    try {
+      await login(username, password)
+    } catch (err) {
+      setNewAccount(null)
+      setMode('login')
       setError(err.message)
       setBusy(false)
     }
@@ -33,6 +54,19 @@ export default function Login() {
     setError('')
   }
 
+  if (newAccount) {
+    return (
+      <div className="auth-wrap">
+        <div className="auth-card">
+          <Books />
+          <p className="eyebrow">StudyOS</p>
+          <h1>Account created</h1>
+          <RecoveryCode code={newAccount.code} onContinue={finishSignup} buttonLabel={busy ? 'Please wait…' : 'Continue to StudyOS'} />
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="auth-wrap">
       <div className="auth-card">
@@ -40,20 +74,25 @@ export default function Login() {
         <p className="eyebrow">StudyOS</p>
         <h1>{isSignup ? 'Create account' : 'Log in'}</h1>
         <p className="muted">
-          {isSignup ? 'Your courses and tasks are saved to your account.' : 'Use your email and password.'}
+          {isSignup ? 'Choose a username and password. No email needed.' : 'Use your username and password.'}
         </p>
 
         <form onSubmit={submit} noValidate>
           <label className="field">
-            <span>Email</span>
+            <span>Username</span>
             <input
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@college.ac.in"
+              type="text"
+              autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="for example b25ee1006"
+              maxLength={60}
               required
             />
+            {isSignup && <small className="muted">3 to 20 characters: letters, numbers, dot or underscore.</small>}
           </label>
 
           <label className="field">
@@ -89,7 +128,7 @@ export default function Login() {
             </p>
           )}
 
-          <button className="btn btn-primary btn-block" disabled={busy || !email || !password}>
+          <button className="btn btn-primary btn-block" disabled={busy || !username || !password}>
             {busy ? 'Please wait…' : isSignup ? 'Create account' : 'Log in'}
           </button>
         </form>

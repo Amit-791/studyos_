@@ -26,21 +26,13 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false))
   }, [])
 
-  const login = useCallback(async (email, password) => {
-    const { access_token } = await api.login(email, password)
+  const login = useCallback(async (username, password) => {
+    const { access_token } = await api.login(username, password)
     setToken(access_token)
     setUser(await api.me())
   }, [])
 
-  const signup = useCallback(
-    async (email, password) => {
-      await api.signup(email, password)
-      await login(email, password)
-    },
-    [login],
-  )
-
-  // Reloads the user, for example after the email has been verified in this browser.
+  // Reloads the user, for example after a new recovery code was made.
   const refresh = useCallback(async () => {
     if (!getToken()) return
     try {
@@ -51,8 +43,8 @@ export function AuthProvider({ children }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, loading, login, signup, logout, refresh }),
-    [user, loading, login, signup, logout, refresh],
+    () => ({ user, loading, login, logout, refresh }),
+    [user, loading, login, logout, refresh],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

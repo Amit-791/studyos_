@@ -52,13 +52,10 @@ Pages: **Tasks** (ranked list), **Plan** (daily study schedule, overload and cru
 **Depends** (task dependencies and a "what if I delay this?" simulator), **Log** (study time, weekly totals, streak),
 **Courses** (credits, target, where you stand, curriculum upload), **CGPA** (predictor).
 
-Other features: email verification, forgot password, login rate limiting and lockout, share a task with a
+Other features: username login (no email), a recovery code to reset a forgotten password, login rate limiting and lockout, share a task with a
 classmate using an 8-letter code, install as an app (PWA).
 
 Database changes are applied with `alembic upgrade head` (run it after pulling new versions).
-
-Emails: without `SMTP_*` settings in `.env`, verification and reset emails are printed in the backend terminal.
-Copy the link from there while developing.
 
 ### Tests
 
@@ -68,7 +65,7 @@ pytest -q                                   # SQLite
 TEST_DATABASE_URL=postgresql://user@host/db pytest -q   # optional, Postgres
 ```
 
-199 tests pass on both.
+202 tests pass on both.
 
 ### Putting it online
 
@@ -119,7 +116,8 @@ which case applies, for example `needs 67.5% on the rest (x1.18)`. The maths is 
 
 | Method | Route            | What it does                                   |
 |--------|------------------|------------------------------------------------|
-| POST   | `/auth/signup`   | Create an account (email + password)           |
+| POST   | `/auth/signup`   | Create an account (username + password), returns a recovery code |
+| POST   | `/auth/recover`  | New password using the recovery code           |
 | POST   | `/auth/login`    | Returns a login token                          |
 | GET    | `/auth/me`       | The logged-in user (needs the token)           |
 | GET/PATCH | `/profile`    | Your branch and institute                      |
@@ -185,7 +183,7 @@ studyos-web/
 │   ├── models.py        tables: User, Course, Task
 │   ├── schemas.py       checks incoming and outgoing data
 │   ├── security.py      password hashing and login tokens
-│   ├── auth.py          signup, login, /auth/me
+│   ├── auth.py          signup, login, /auth/me, recovery code
 │   ├── courses.py       course routes
 │   ├── tasks.py         task routes
 │   ├── priority.py      the priority formula

@@ -84,13 +84,12 @@ async function request(path, { method = 'GET', body, auth = true } = {}) {
 }
 
 export const api = {
-  signup: (email, password) => request('/auth/signup', { method: 'POST', body: { email, password }, auth: false }),
-  login: (email, password) => request('/auth/login', { method: 'POST', body: { email, password }, auth: false }),
+  signup: (username, password) => request('/auth/signup', { method: 'POST', body: { username, password }, auth: false }),
+  login: (username, password) => request('/auth/login', { method: 'POST', body: { username, password }, auth: false }),
   me: () => request('/auth/me'),
-  forgotPassword: (email) => request('/auth/forgot', { method: 'POST', body: { email }, auth: false }),
-  resetPassword: (token, password) => request('/auth/reset', { method: 'POST', body: { token, password }, auth: false }),
-  verifyEmail: (token) => request('/auth/verify', { method: 'POST', body: { token }, auth: false }),
-  resendVerification: () => request('/auth/verify/resend', { method: 'POST' }),
+  recover: (username, recovery_code, password) =>
+    request('/auth/recover', { method: 'POST', body: { username, recovery_code, password }, auth: false }),
+  newRecoveryCode: (password) => request('/auth/recovery/new', { method: 'POST', body: { password } }),
 
   getProfile: () => request('/profile'),
   updateProfile: (body) => request('/profile', { method: 'PATCH', body }),

@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
-import { api } from '../api'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth'
 import ThemeToggle from './ThemeToggle'
 import { Cap } from './Illustrations'
 
 export default function Layout() {
   const { user, logout } = useAuth()
-  const [verifyMsg, setVerifyMsg] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
   useEffect(() => {
     if (!menuOpen) return
@@ -16,13 +14,6 @@ export default function Layout() {
     return () => window.removeEventListener('keydown', onKey)
   }, [menuOpen])
   const close = () => setMenuOpen(false)
-  async function resend() {
-    try {
-      setVerifyMsg((await api.resendVerification()).detail)
-    } catch (err) {
-      setVerifyMsg(err.message)
-    }
-  }
   return (
     <>
       <header className="topbar">
@@ -33,7 +24,9 @@ export default function Layout() {
           </div>
           <Cap />
           <div className="topbar-user">
-            <span className="small email">{user.email}</span>
+            <Link className="small email" to="/account" title="Account and recovery code">
+              {user.username}
+            </Link>
             <ThemeToggle />
             <button className="btn btn-ghost btn-small logout-desktop" onClick={logout}>
               Log out
@@ -74,20 +67,19 @@ export default function Layout() {
         <NavLink to="/cgpa" onClick={close}>
           CGPA
         </NavLink>
+        <NavLink to="/account" className="tab-account" onClick={close}>
+          Account
+        </NavLink>
         <button type="button" className="btn btn-small tab-logout" onClick={logout}>
-          Log out ({user.email})
+          Log out ({user.username})
         </button>
       </nav>
-      {!user.email_verified && (
+      {!user.has_recovery && (
         <div className="verify-banner" role="status">
-          Please verify your email: open the link we sent to <strong>{user.email}</strong>.{' '}
-          {verifyMsg ? (
-            <span>{verifyMsg}</span>
-          ) : (
-            <button className="link-btn" onClick={resend}>
-              Send it again
-            </button>
-          )}
+          You have no recovery code yet, so a forgotten password cannot be reset.{' '}
+          <Link className="link-btn" to="/account">
+            Make one now
+          </Link>
         </div>
       )}
       <main className="page">
