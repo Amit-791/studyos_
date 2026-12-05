@@ -1,3 +1,4 @@
+import { Books } from '../components/Illustrations'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth'
@@ -35,6 +36,7 @@ export default function Login() {
   return (
     <div className="auth-wrap">
       <div className="auth-card">
+        <Books />
         <p className="eyebrow">StudyOS</p>
         <h1>{isSignup ? 'Create account' : 'Log in'}</h1>
         <p className="muted">

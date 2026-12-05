@@ -1,3 +1,4 @@
+import { Calendar } from '../components/Illustrations'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, downloadFile } from '../api'
@@ -91,6 +92,7 @@ export default function Plan() {
 
       {plan.task_count === 0 ? (
         <div className="card empty">
+          <Calendar />
           <h2>Nothing to plan</h2>
           <p className="muted">Add tasks with deadlines and your plan appears here.</p>
           <Link className="btn btn-primary" to="/">

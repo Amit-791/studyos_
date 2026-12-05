@@ -1,3 +1,4 @@
+import { Calendar } from '../components/Illustrations'
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
 import { formatDate, hoursText, todayLocal } from '../constants'
@@ -69,6 +70,7 @@ export default function Graph() {
 
       {graph.nodes.length < 2 ? (
         <div className="card empty">
+          <Calendar />
           <h2>Add at least two tasks first</h2>
           <p className="muted">Dependencies link tasks of this semester.</p>
         </div>

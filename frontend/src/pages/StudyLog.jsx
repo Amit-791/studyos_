@@ -1,3 +1,4 @@
+import { Calendar } from '../components/Illustrations'
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
 import { formatDate, minutesText, todayLocal } from '../constants'
@@ -78,6 +79,7 @@ export default function StudyLog() {
 
       {courses.length === 0 ? (
         <div className="card empty">
+          <Calendar />
           <h2>Add a course first</h2>
         </div>
       ) : (

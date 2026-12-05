@@ -5,6 +5,7 @@ import TaskCard from '../components/TaskCard'
 import AddFromCode from '../components/AddFromCode'
 import BulkTaskForm from '../components/BulkTaskForm'
 import TaskForm from '../components/TaskForm'
+import { Checklist } from '../components/Illustrations'
 
 export default function Dashboard() {
   const [tasks, setTasks] = useState([])
@@ -98,6 +99,7 @@ export default function Dashboard() {
 
       {courses.length === 0 ? (
         <div className="card empty">
+          <Checklist />
           <h2>Add a course first</h2>
           <p className="muted">Every task belongs to a course, and the course credits are used for the priority.</p>
           <Link className="btn btn-primary" to="/courses">
@@ -129,6 +131,7 @@ export default function Dashboard() {
 
           {tasks.length === 0 ? (
             <div className="card empty">
+              <Checklist />
               <h2>No tasks yet</h2>
               <p className="muted">Add your first task to see it ranked here.</p>
             </div>
