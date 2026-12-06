@@ -1,5 +1,9 @@
 # StudyOS Web
 
+**Live website:** https://studyos-peach-mu.vercel.app
+
+Log in with a username and password. No email needed.
+
 A study planner. Sign up, add your courses with their credits, add tasks with their grading
 weightage, and the app ranks what to do first. Enter your marks to see what you still need in each
 course, and predict your SGPA and CGPA.
