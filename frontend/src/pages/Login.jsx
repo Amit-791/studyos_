@@ -88,7 +88,7 @@ export default function Login() {
               spellCheck={false}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="for example b25ee1006"
+              placeholder="for example kk786"
               maxLength={60}
               required
             />
